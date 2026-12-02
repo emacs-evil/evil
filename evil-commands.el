@@ -5059,9 +5059,9 @@ DO-MOUSE-DRAG-REGION-POST-PROCESS should only be used by
 
           ;; If point hasn't moved, run the binding of the
           ;; terminating up-event.
-          (if do-multi-click
-              (goto-char start-point)
-            (deactivate-mark))
+          (deactivate-mark)
+          (when do-multi-click
+            (goto-char start-point))
           (when (and (functionp fun)
                      (= start-hscroll (window-hscroll start-window))
                      ;; Don't run the up-event handler if the window
