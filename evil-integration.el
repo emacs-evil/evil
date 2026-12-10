@@ -110,18 +110,21 @@
     (let* ((orig-spdf show-paren-data-function)
            (show-paren-data-function
             (lambda ()
-              (let ((pos (point)) narrow)
+              ;; Narrow so the paren at point is the only candidate:
+              ;; `treesit-show-paren-data' differs from `show-paren--default'
+              ;; in which paren they prefer when point is between two
+              (let ((pos (point)) beg end)
                 (setq
                  pos (cl-dotimes (i (1+ (* 2 evil-show-paren-range)))
                        (setq pos (+ pos (if (cl-evenp i) i (- i))))
                        (pcase (syntax-class (syntax-after pos))
-                         (4 (setq narrow pos) (cl-return pos))
-                         (5 (cl-return (1+ pos))))))
+                         (4 (setq beg pos) (cl-return pos))
+                         (5 (setq end (1+ pos)) (cl-return end)))))
                 (when pos
                   (save-excursion
                     (goto-char pos)
                     (save-restriction
-                      (when narrow (narrow-to-region narrow (point-max)))
+                      (narrow-to-region (or beg (point-min)) (or end (point-max)))
                       (funcall orig-spdf))))))))
       (apply orig-fun args))))
 
