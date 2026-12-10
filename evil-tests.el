@@ -10030,6 +10030,26 @@ main(argc, argv) char **argv; {
   return 0[;]
 }")))
 
+(ert-deftest evil-test-show-paren ()
+  "Test that the closing paren at point is matched in Normal state,
+even when `show-paren-data-function' prefers the paren after point."
+  :tags '(evil paren)
+  (with-temp-buffer
+    (emacs-lisp-mode)
+    (insert "((a))")
+    ;; Prefer a closer after point, like `treesit-show-paren-data'
+    (setq-local show-paren-data-function
+                (lambda ()
+                  (if (eq (char-after) ?\))
+                      (let ((m (scan-sexps (1+ (point)) -1)))
+                        (list (point) (1+ (point)) m (1+ m) nil))
+                    (show-paren--default))))
+    (goto-char 4)
+    (let ((evil-state 'normal))
+      (should (equal (evil--match-paren-in-normal-state
+                      (lambda () (funcall show-paren-data-function)))
+                     '(4 5 2 3 nil))))))
+
 ;;; Core
 
 (ert-deftest evil-test-initial-state ()
