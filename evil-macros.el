@@ -79,6 +79,11 @@ The return value is a list (BEG END TYPE)."
                  (if (memq (car err) '(end-of-line end-of-buffer))
                      (message (error-message-string err))
                    (signal (car err) (cdr err)))))
+              (unless (or evil-inhibit-operator
+                          (eq (current-buffer) obuffer))
+                (evil-repeat-abort)
+                (user-error "Motion `%s' switched buffers; operator aborted"
+                            motion))
               (cond
                ;; the motion returned a range
                ((evil-range-p range))

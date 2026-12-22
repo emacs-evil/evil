@@ -84,6 +84,18 @@
 (dolist (cmd '(keyboard-quit keyboard-escape-quit))
   (evil-set-command-property cmd :suppress-operator t))
 
+;; Undo and redo are not motions; after an operator they cancel it.
+(dolist (cmd '(undo
+               undo-only
+               undo-redo
+               redo
+               undo-tree-undo
+               undo-tree-redo
+               undo-fu-only-undo
+               undo-fu-only-redo
+               undo-fu-only-redo-all))
+  (evil-set-command-property cmd :suppress-operator t))
+
 ;;; Mouse
 (evil-declare-insert-at-point-repeat 'mouse-yank-primary)
 (evil-declare-insert-at-point-repeat 'mouse-yank-secondary)
