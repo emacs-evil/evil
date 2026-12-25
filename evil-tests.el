@@ -6400,7 +6400,33 @@ Line 2"))
     (evil-test-buffer
       "foo\n[ ]\nbar"
       ("daw")
-      "foo\n[]\nbar")))
+      "foo\n[]\nbar"))
+  (ert-info ("Operators on an empty line don't touch the next line")
+    (evil-test-buffer
+      "foo\n[]\nbar"
+      ("diw")
+      "foo\n[]\nbar")
+    (evil-test-buffer
+      "foo\n[]\nbar"
+      ("diW")
+      "foo\n[]\nbar")
+    (evil-test-buffer
+      "foo\n[]\nbar\n\nbaz"
+      ("ciwone" [escape] "2j.")
+      "foo\none\nbar\non[e]\nbaz")
+    (evil-test-buffer
+      "[]\n\n\n"
+      ("ciWfoo" [escape])
+      "fo[o]\n\n\n")
+    (evil-test-buffer
+      "foo\n[]\nbar"
+      (">iw")
+      "foo\n[]\nbar"))
+  (ert-info ("Visual selection of an empty line includes its newline")
+    (evil-test-buffer
+      "foo\n[]\nbar"
+      ("viwd")
+      "foo\n[b]ar")))
 
 (ert-deftest evil-test-word-objects-cjk ()
   "Test `evil-inner-word' and `evil-a-word' on CJK words"
